@@ -62,42 +62,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [attendance, setAttendance] = useState<Attendance[]>([]);
 
   const refreshData = async () => {
-    const pList = await db.getProfiles();
-    setProfiles(pList);
-    
-    const projList = await db.getProjects();
-    setProjects(projList);
-    
-    const tList = await db.getTasks();
-    setTasks(tList);
-    
-    const cList = await db.getClassrooms();
-    setClassrooms(cList);
-    
-    const aList = await db.getAssignments();
-    setAssignments(aList);
-    
-    const sList = await db.getSubmissions();
-    setSubmissions(sList);
-    
-    const mList = await db.getMeetings();
-    setMeetings(mList);
-    
-    const chList = await db.getChannels();
-    setChannels(chList);
-    
-    const comList = await db.getCommits();
-    setCommits(comList);
+    try {
+      const pList = await db.getProfiles();
+      setProfiles(pList);
+      
+      const projList = await db.getProjects();
+      setProjects(projList);
+      
+      const tList = await db.getTasks();
+      setTasks(tList);
+      
+      const cList = await db.getClassrooms();
+      setClassrooms(cList);
+      
+      const aList = await db.getAssignments();
+      setAssignments(aList);
+      
+      const sList = await db.getSubmissions();
+      setSubmissions(sList);
+      
+      const mList = await db.getMeetings();
+      setMeetings(mList);
+      
+      const chList = await db.getChannels();
+      setChannels(chList);
+      
+      const comList = await db.getCommits();
+      setCommits(comList);
 
-    // Get current user details from LS or default
-    const storedUser = typeof window !== 'undefined' ? localStorage.getItem('hexacore_active_user_id') || 'user-sarah' : 'user-sarah';
-    const profile = pList.find(p => p.id === storedUser) || pList[0];
-    if (profile) {
-      setCurrentUser(profile);
-      const notifList = await db.getNotifications(profile.id);
-      setNotifications(notifList);
-      const attList = await db.getAttendance();
-      setAttendance(attList.filter(a => a.profile_id === profile.id));
+      // Get current user details from LS or default
+      const storedUser = typeof window !== 'undefined' ? localStorage.getItem('hexacore_active_user_id') || 'user-sarah' : 'user-sarah';
+      const profile = pList.find(p => p.id === storedUser) || pList[0];
+      if (profile) {
+        setCurrentUser(profile);
+        const notifList = await db.getNotifications(profile.id);
+        setNotifications(notifList);
+        const attList = await db.getAttendance();
+        setAttendance(attList.filter(a => a.profile_id === profile.id));
+      }
+    } catch (err) {
+      console.error('Error in refreshData:', err);
     }
   };
 

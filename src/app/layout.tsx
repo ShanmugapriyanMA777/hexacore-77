@@ -30,6 +30,20 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.addEventListener('unhandledrejection', function(event) {
+                console.error('HEXACORE UNHANDLED REJECTION:', event.reason);
+                if (event.reason && typeof event.reason === 'object') {
+                  try {
+                    console.error('Rejection details:', JSON.stringify(event.reason));
+                  } catch (e) {}
+                }
+              });
+            `
+          }}
+        />
         <AppProvider>
           {children}
         </AppProvider>

@@ -29,6 +29,16 @@ export default function DashboardPage() {
   } = useApp();
 
   const [mounted, setMounted] = useState(false);
+
+  const getAvatarUrl = (url?: string | null, name?: string) => {
+    if (url && url.trim() !== '') return url;
+    return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name || 'User')}`;
+  };
+
+  const getProfileAvatar = (id: string, defaultName: string) => {
+    const profile = profiles.find(p => p.id === id || p.full_name.toLowerCase().includes(defaultName.toLowerCase()));
+    return getAvatarUrl(profile?.avatar_url, profile?.full_name || defaultName);
+  };
   
   // Modal / Input States
   const [showNotificationDropdown, setShowNotificationDropdown] = useState(false);
@@ -86,11 +96,35 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const loadMsgs = async () => {
-      const msgs = await db.getMessages(activeChannelId);
-      setChatMessages(msgs);
+      try {
+        const msgs = await db.getMessages(activeChannelId);
+        setChatMessages(msgs);
+      } catch (err) {
+        console.error('Error loading chat messages:', err);
+      }
     };
     loadMsgs();
   }, [activeChannelId, currentUser]);
+
+  // Auto-select first channel if activeChannelId doesn't exist in loaded channels (e.g. UUID in live mode)
+  useEffect(() => {
+    if (channels.length > 0) {
+      const exists = channels.some(c => c.id === activeChannelId);
+      if (!exists) {
+        setActiveChannelId(channels[0].id);
+      }
+    }
+  }, [channels, activeChannelId]);
+
+  // Auto-select first classroom if activeClassroomId doesn't exist in loaded classrooms
+  useEffect(() => {
+    if (classrooms.length > 0) {
+      const exists = classrooms.some(c => c.id === activeClassroomId);
+      if (!exists) {
+        setActiveClassroomId(classrooms[0].id);
+      }
+    }
+  }, [classrooms, activeClassroomId]);
 
   if (!mounted) return null;
 
@@ -297,7 +331,7 @@ export default function DashboardPage() {
 
         {/* Sidebar Footer */}
         <div className="p-4 border-t border-slate-200/40 dark:border-slate-900/60 flex items-center gap-3">
-          <img src={currentUser.avatar_url} alt={currentUser.full_name} className="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-slate-800" />
+          <img src={getAvatarUrl(currentUser.avatar_url, currentUser.full_name)} alt={currentUser.full_name} className="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-slate-800" />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{currentUser.full_name}</p>
             <p className="text-[10px] text-slate-400 dark:text-slate-500 truncate">{currentUser.email}</p>
@@ -398,7 +432,7 @@ export default function DashboardPage() {
                 onClick={() => setShowUserDropdown(prev => !prev)}
                 className="px-4 h-12 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-3 transition-all hover:bg-slate-50 dark:hover:bg-slate-850"
               >
-                <img src={currentUser.avatar_url} alt={currentUser.full_name} className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-slate-800" />
+                <img src={getAvatarUrl(currentUser.avatar_url, currentUser.full_name)} alt={currentUser.full_name} className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-slate-800" />
                 <div className="text-left shrink-0 max-w-[120px]">
                   <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{currentUser.full_name}</p>
                   <p className="text-[9px] font-bold text-blue-500 uppercase tracking-wider">{currentUser.role.replace('_', ' ')}</p>
@@ -424,7 +458,7 @@ export default function DashboardPage() {
                             : 'hover:bg-slate-100 dark:hover:bg-slate-850/60 text-slate-600 dark:text-slate-300'
                         }`}
                       >
-                        <img src={p.avatar_url} alt={p.full_name} className="w-5.5 h-5.5 rounded-full object-cover" />
+                        <img src={getAvatarUrl(p.avatar_url, p.full_name)} alt={p.full_name} className="w-5.5 h-5.5 rounded-full object-cover" />
                         <div className="min-w-0">
                           <p className="truncate text-xs font-bold">{p.full_name}</p>
                           <p className="text-[9px] opacity-80 uppercase font-semibold">{p.role.replace('_', ' ')}</p>
@@ -542,7 +576,7 @@ export default function DashboardPage() {
                 <div className="space-y-6">
                   {/* Sarah Jenkins created high priority task */}
                   <div className="flex items-start gap-4">
-                    <img src={profiles.find(p => p.role === 'super_admin')?.avatar_url} className="w-9 h-9 rounded-full object-cover mt-0.5 border" />
+                    <img src={getProfileAvatar('user-sarah', 'Sarah')} className="w-9 h-9 rounded-full object-cover mt-0.5 border" />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs text-slate-600 dark:text-slate-400">
                         <span className="font-bold text-slate-900 dark:text-white">Sarah Jenkins</span> created high-priority task:
@@ -557,7 +591,7 @@ export default function DashboardPage() {
 
                   {/* David Chen submitted work */}
                   <div className="flex items-start gap-4">
-                    <img src={profiles.find(p => p.id === 'user-david')?.avatar_url} className="w-9 h-9 rounded-full object-cover mt-0.5 border" />
+                    <img src={getProfileAvatar('user-david', 'David')} className="w-9 h-9 rounded-full object-cover mt-0.5 border" />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs text-slate-600 dark:text-slate-400">
                         <span className="font-bold text-slate-900 dark:text-white">David Chen</span> submitted work:
@@ -572,7 +606,7 @@ export default function DashboardPage() {
 
                   {/* Alex Rivera scheduled review */}
                   <div className="flex items-start gap-4">
-                    <img src={profiles.find(p => p.id === 'user-alex')?.avatar_url} className="w-9 h-9 rounded-full object-cover mt-0.5 border" />
+                    <img src={getProfileAvatar('user-alex', 'Alex')} className="w-9 h-9 rounded-full object-cover mt-0.5 border" />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs text-slate-600 dark:text-slate-400">
                         <span className="font-bold text-slate-900 dark:text-white">Alex Rivera</span> scheduled engineering review:
@@ -587,7 +621,7 @@ export default function DashboardPage() {
 
                   {/* Emily Watson pushed commit */}
                   <div className="flex items-start gap-4">
-                    <img src={profiles.find(p => p.id === 'user-emily')?.avatar_url} className="w-9 h-9 rounded-full object-cover mt-0.5 border" />
+                    <img src={getProfileAvatar('user-emily', 'Emily')} className="w-9 h-9 rounded-full object-cover mt-0.5 border" />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs text-slate-600 dark:text-slate-400">
                         <span className="font-bold text-slate-900 dark:text-white">Emily Watson</span> pushed commit <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-600 dark:text-slate-300">a718b5b</code>:
@@ -692,7 +726,7 @@ export default function DashboardPage() {
                                   </select>
 
                                   <img 
-                                    src={assignee?.avatar_url} 
+                                    src={getAvatarUrl(assignee?.avatar_url, assignee?.full_name)} 
                                     alt={assignee?.full_name} 
                                     className="w-5.5 h-5.5 rounded-full object-cover border border-slate-200 dark:border-slate-800" 
                                     title={assignee?.full_name}
@@ -744,7 +778,7 @@ export default function DashboardPage() {
                       <p className="text-[10px] text-slate-400 mt-2 line-clamp-2 leading-relaxed">{cls.description}</p>
                       
                       <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2">
-                        <img src={profiles.find(p => p.id === cls.mentor_id)?.avatar_url} className="w-5 h-5 rounded-full object-cover" />
+                        <img src={getAvatarUrl(profiles.find(p => p.id === cls.mentor_id)?.avatar_url, cls.mentor_name)} className="w-5 h-5 rounded-full object-cover" />
                         <span className="text-[10px] text-slate-400 font-semibold">Mentor: {cls.mentor_name}</span>
                       </div>
                     </div>
@@ -776,7 +810,7 @@ export default function DashboardPage() {
                         <p className="text-xs text-blue-100 mt-2 leading-relaxed max-w-xl">{activeClass.description}</p>
 
                         <div className="mt-6 flex items-center gap-3">
-                          <img src={mentor?.avatar_url} alt={mentor?.full_name} className="w-9 h-9 rounded-full object-cover border border-white/20" />
+                          <img src={getAvatarUrl(mentor?.avatar_url, activeClass.mentor_name)} alt={mentor?.full_name} className="w-9 h-9 rounded-full object-cover border border-white/20" />
                           <div>
                             <p className="text-[10px] text-blue-200 font-bold uppercase tracking-wider">Lead Instructor</p>
                             <p className="text-xs font-bold text-white">{activeClass.mentor_name}</p>
@@ -1060,7 +1094,7 @@ export default function DashboardPage() {
                         </div>
                         
                         <div className="flex items-center gap-2 mt-2">
-                          <img src={c.author_avatar} className="w-4.5 h-4.5 rounded-full object-cover" />
+                          <img src={getAvatarUrl(c.author_avatar, c.author_name)} className="w-4.5 h-4.5 rounded-full object-cover" />
                           <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold">{c.author_name} pushed commit</span>
                         </div>
                       </div>
@@ -1119,7 +1153,7 @@ export default function DashboardPage() {
                 <div className="flex-1 overflow-y-auto p-6 space-y-4">
                   {chatMessages.map(msg => (
                     <div key={msg.id} className="flex items-start gap-3 relative group">
-                      <img src={msg.sender_avatar} className="w-8 h-8 rounded-full object-cover border" />
+                      <img src={getAvatarUrl(msg.sender_avatar, msg.sender_name)} className="w-8 h-8 rounded-full object-cover border" />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline gap-2">
                           <span className="text-xs font-bold text-slate-900 dark:text-white">{msg.sender_name}</span>
@@ -1214,7 +1248,7 @@ export default function DashboardPage() {
                       <div key={p.id} className="flex justify-between items-center p-3 rounded-xl border border-slate-200/40 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
                         <div className="flex items-center gap-3">
                           <span className="text-xs font-bold text-slate-400">#{idx + 1}</span>
-                          <img src={p.avatar_url} className="w-7 h-7 rounded-full object-cover border" />
+                          <img src={getAvatarUrl(p.avatar_url, p.full_name)} className="w-7 h-7 rounded-full object-cover border" />
                           <div>
                             <p className="text-xs font-bold text-slate-900 dark:text-white">{p.full_name}</p>
                             <p className="text-[9px] text-slate-400 font-semibold">{p.department}</p>
@@ -1239,7 +1273,7 @@ export default function DashboardPage() {
               
               {/* Profile Card */}
               <div className="glass-panel p-8 rounded-3xl border border-slate-200/50 dark:border-slate-900 bg-white/50 dark:bg-slate-900/40 flex items-center gap-6">
-                <img src={currentUser.avatar_url} className="w-20 h-20 rounded-full object-cover border-2 border-blue-500/20" />
+                <img src={getAvatarUrl(currentUser.avatar_url, currentUser.full_name)} className="w-20 h-20 rounded-full object-cover border-2 border-blue-500/20" />
                 
                 <div>
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white">{currentUser.full_name}</h2>

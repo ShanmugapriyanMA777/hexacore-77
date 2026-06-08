@@ -72,6 +72,22 @@ export default function LoginPage() {
     setIsLoading(false);
   };
 
+  const getProfileIdByRole = (role: 'super_admin' | 'manager' | 'employee') => {
+    const mockEmailMap = {
+      super_admin: 'sarah.jenkins@hexacore.com',
+      manager: 'alex.rivera@hexacore.com',
+      employee: 'david.chen@hexacore.com'
+    };
+    const targetEmail = mockEmailMap[role];
+    const mockMatch = profiles.find(p => p.email.toLowerCase() === targetEmail);
+    if (mockMatch) return mockMatch.id;
+
+    const roleMatch = profiles.find(p => p.role === role);
+    if (roleMatch) return roleMatch.id;
+
+    return `user-${role === 'super_admin' ? 'sarah' : role === 'manager' ? 'alex' : 'david'}`;
+  };
+
   const quickLogin = (id: string) => {
     setCurrentUserById(id);
     router.push('/dashboard');
@@ -204,19 +220,19 @@ export default function LoginPage() {
           </p>
           <div className="grid grid-cols-3 gap-2">
             <button
-              onClick={() => quickLogin('user-sarah')}
+              onClick={() => quickLogin(getProfileIdByRole('super_admin'))}
               className="px-2 py-2.5 rounded-xl border border-blue-500/20 dark:border-blue-500/10 hover:border-blue-500 bg-blue-500/5 hover:bg-blue-500/15 text-blue-600 dark:text-blue-400 font-semibold text-xs transition-all text-center"
             >
               Super Admin
             </button>
             <button
-              onClick={() => quickLogin('user-alex')}
+              onClick={() => quickLogin(getProfileIdByRole('manager'))}
               className="px-2 py-2.5 rounded-xl border border-violet-500/20 dark:border-violet-500/10 hover:border-violet-500 bg-violet-500/5 hover:bg-violet-500/15 text-violet-600 dark:text-violet-400 font-semibold text-xs transition-all text-center"
             >
               Manager
             </button>
             <button
-              onClick={() => quickLogin('user-david')}
+              onClick={() => quickLogin(getProfileIdByRole('employee'))}
               className="px-2 py-2.5 rounded-xl border border-emerald-500/20 dark:border-emerald-500/10 hover:border-emerald-500 bg-emerald-500/5 hover:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold text-xs transition-all text-center"
             >
               Employee
