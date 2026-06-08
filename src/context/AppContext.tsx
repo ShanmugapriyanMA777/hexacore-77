@@ -67,11 +67,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setProfiles(pList);
       
       const projList = await db.getProjects();
-      setProjects(projList);
-      
       const tList = await db.getTasks();
-      setTasks(tList);
-      
       const cList = await db.getClassrooms();
       setClassrooms(cList);
       
@@ -79,8 +75,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setAssignments(aList);
       
       const sList = await db.getSubmissions();
-      setSubmissions(sList);
-      
       const mList = await db.getMeetings();
       setMeetings(mList);
       
@@ -88,13 +82,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setChannels(chList);
       
       const comList = await db.getCommits();
-      setCommits(comList);
 
       // Get current user details from LS or default
       const storedUser = typeof window !== 'undefined' ? localStorage.getItem('hexacore_active_user_id') || 'user-sarah' : 'user-sarah';
       const profile = pList.find(p => p.id === storedUser) || pList[0];
       if (profile) {
         setCurrentUser(profile);
+
+        // Apply role-based data visibility restrictions
+        if (profile.role === 'employee') {
+          const filteredTasks = tList.filter(t => t.assignee_id === profile.id);
+          setTasks(filteredTasks);
+
+          const userProjectIds = new Set(filteredTasks.map(t => t.project_id));
+          const filteredProjects = projList.filter(p => userProjectIds.has(p.id));
+          setProjects(filteredProjects);
+
+          const filteredSubmissions = sList.filter(s => s.student_id === profile.id);
+          setSubmissions(filteredSubmissions);
+
+          const filteredCommits = comList.filter(c => userProjectIds.has(c.project_id));
+          setCommits(filteredCommits);
+        } else {
+          // Admins & Managers see all data
+          setTasks(tList);
+          setProjects(projList);
+          setSubmissions(sList);
+          setCommits(comList);
+        }
+
         const notifList = await db.getNotifications(profile.id);
         setNotifications(notifList);
         const attList = await db.getAttendance();

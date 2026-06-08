@@ -426,48 +426,13 @@ export default function DashboardPage() {
               )}
             </div>
 
-            {/* Role Simulator Selector */}
-            <div className="relative">
-              <button 
-                onClick={() => setShowUserDropdown(prev => !prev)}
-                className="px-4 h-12 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-3 transition-all hover:bg-slate-50 dark:hover:bg-slate-850"
-              >
-                <img src={getAvatarUrl(currentUser.avatar_url, currentUser.full_name)} alt={currentUser.full_name} className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-slate-800" />
-                <div className="text-left shrink-0 max-w-[120px]">
-                  <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{currentUser.full_name}</p>
-                  <p className="text-[9px] font-bold text-blue-500 uppercase tracking-wider">{currentUser.role.replace('_', ' ')}</p>
-                </div>
-                <ChevronDown className="w-4 h-4 text-slate-400" />
-              </button>
-
-              {showUserDropdown && (
-                <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl p-2.5 z-50">
-                  <p className="text-[9px] font-extrabold text-slate-400 uppercase tracking-widest px-2 mb-2">Simulate Team Role</p>
-                  <div className="space-y-1">
-                    {profiles.map(p => (
-                      <button
-                        key={p.id}
-                        onClick={() => {
-                          setCurrentUserById(p.id);
-                          setShowUserDropdown(false);
-                          confetti({ particleCount: 30, spread: 40 });
-                        }}
-                        className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left text-xs font-semibold transition-all ${
-                          currentUser.id === p.id 
-                            ? 'bg-blue-600 text-white' 
-                            : 'hover:bg-slate-100 dark:hover:bg-slate-850/60 text-slate-600 dark:text-slate-300'
-                        }`}
-                      >
-                        <img src={getAvatarUrl(p.avatar_url, p.full_name)} alt={p.full_name} className="w-5.5 h-5.5 rounded-full object-cover" />
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-bold">{p.full_name}</p>
-                          <p className="text-[9px] opacity-80 uppercase font-semibold">{p.role.replace('_', ' ')}</p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+            {/* Logged in User Profile Info */}
+            <div className="px-4 h-12 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-3 select-none">
+              <img src={getAvatarUrl(currentUser.avatar_url, currentUser.full_name)} alt={currentUser.full_name} className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-slate-800" />
+              <div className="text-left shrink-0 max-w-[120px]">
+                <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{currentUser.full_name}</p>
+                <p className="text-[9px] font-bold text-blue-500 uppercase tracking-wider">{currentUser.role.replace('_', ' ')}</p>
+              </div>
             </div>
           </div>
         </header>
